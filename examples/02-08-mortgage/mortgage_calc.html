@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>房贷提前还贷试算器 · BeyondChatAI 02-08</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --card: #ffffff;
+    --text: #182026;
+    --muted: #5c6b7a;
+    --border: #dfe4ea;
+    --primary: #1a56db;
+    --primary-soft: #edf3ff;
+    --ok: #0f766e;
+    --ok-bg: #ecfdf5;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+  }
+  .sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--ok-bg);
+    color: var(--ok);
+    border: 1px solid #a7f3d0;
+    font-weight: 600;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 920px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+  }
+  .panel h2 {
+    margin: 0 0 14px;
+    font-size: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .field {
+    margin-bottom: 14px;
+  }
+  .field:last-child { margin-bottom: 0; }
+  .field-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .field-top label {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .num-wrap {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .num-wrap input[type="number"] {
+    width: 92px;
+    padding: 4px 7px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .num-wrap span {
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 24px;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+    margin: 0;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: 8px;
+  }
+  .seg button {
+    border: none;
+    background: transparent;
+    padding: 7px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .seg button.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 14px 0;
+  }
+  .reset-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .reset-btn:hover { color: var(--text); border-color: #bcc5d0; }
+
+  .alert {
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    border: 1px solid transparent;
+  }
+  .alert.ok { background: var(--ok-bg); color: var(--ok); border-color: #a7f3d0; }
+  .alert.warn { background: var(--warn-bg); color: var(--warn); border-color: #fde68a; }
+  .alert.danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; font-weight: 600; }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 720px) {
+    .cards { grid-template-columns: 1fr; }
+  }
+  .plan {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .plan.highlight {
+    border-color: var(--primary);
+    background: linear-gradient(180deg, #f8fbff 0%, #ffffff 42%);
+  }
+  .plan-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .plan-title {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .tag.blue { background: var(--primary-soft); color: var(--primary); }
+  .tag.gray { background: #eef1f5; color: var(--muted); }
+  .big {
+    font-size: 22px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .big small {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-left: 4px;
+  }
+  .kv {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    padding-top: 6px;
+    border-top: 1px dashed #ebeff4;
+    font-variant-numeric: tabular-nums;
+  }
+  .kv span:first-child { color: var(--muted); }
+  .kv strong { font-weight: 600; }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .pill.danger { background: var(--danger-bg); color: var(--danger); }
+
+  .bars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 720px) {
+    .bars { grid-template-columns: 1fr; }
+  }
+  .bar-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .bar-box h3 {
+    margin: 0 0 10px;
+    font-size: 13.5px;
+  }
+  .bar-row {
+    margin-bottom: 10px;
+  }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .track {
+    height: 10px;
+    background: #eef1f5;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+
+  .notes {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    background: #fafbfc;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .notes h3 {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    color: var(--text);
+  }
+  .notes ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .notes li { margin-bottom: 4px; }
+  code {
+    background: #eef1f5;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>房贷提前还贷试算器</h1>
+      <p class="sub">《BeyondChatAI》02-08 示例成品 · 全部计算在本地浏览器完成，不联网、不上传任何财务数据</p>
+    </div>
+    <span class="badge">纯离线单文件 · 零外部依赖</span>
+  </header>
+
+  <div class="layout">
+    <section class="panel" aria-label="参数设置">
+      <h2>
+        <span>输入你的贷款与现金流参数</span>
+        <button type="button" class="reset-btn" id="resetBtn">恢复默认示例</button>
+      </h2>
+
+      <div class="field">
+        <div class="field-top"><label>还款方式</label></div>
+        <div class="seg" role="group" aria-label="还款方式">
+          <button type="button" class="active" data-mode="emi">等额本息</button>
+          <button type="button" data-mode="ep">等额本金</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="principal">剩余贷款本金</label>
+          <div class="num-wrap"><input type="number" id="principal" min="1" max="1000" step="1" value="100"><span>万元</span></div>
+        </div>
+        <input type="range" id="principalRange" min="10" max="500" step="5" value="100">
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="rate">当前房贷年利率</label>
+          <div class="num-wrap"><input type="number" id="rate" min="0" max="10" step="0.05" value="3.30"><span>%</span></div>
+        </div>
+        <input type="range" id="rateRange" min="1.5" max="6.5" step="0.05" value="3.30">
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="months">剩余期数</label>
+          <div class="num-wrap"><input type="number" id="months" min="6" max="360" step="1" value="240"><span>期</span></div>
+        </div>
+        <input type="range" id="monthsRange" min="12" max="360" step="12" value="240">
+        <div class="hint" id="yearsHint">折合 20 年 0 个月</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="prepay">计划提前还款额</label>
+          <div class="num-wrap"><input type="number" id="prepay" min="0" max="1000" step="1" value="30"><span>万元</span></div>
+        </div>
+        <input type="range" id="prepayRange" min="0" max="100" step="1" value="30">
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="penalty">提前还贷违约金比例</label>
+          <div class="num-wrap"><input type="number" id="penalty" min="0" max="5" step="0.1" value="0"><span>%</span></div>
+        </div>
+        <input type="range" id="penaltyRange" min="0" max="3" step="0.1" value="0">
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="investRate">闲钱稳健理财预期年化</label>
+          <div class="num-wrap"><input type="number" id="investRate" min="0" max="10" step="0.1" value="2.0"><span>%</span></div>
+        </div>
+        <input type="range" id="investRateRange" min="0" max="6" step="0.1" value="2.0">
+        <div class="hint">用来对照“不还贷、把这笔钱拿去稳健理财”的机会成本</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="liquid">手头总流动资金</label>
+          <div class="num-wrap"><input type="number" id="liquid" min="0" max="2000" step="1" value="50"><span>万元</span></div>
+        </div>
+        <input type="range" id="liquidRange" min="0" max="300" step="5" value="50">
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="living">家庭月固定开支（不含房贷）</label>
+          <div class="num-wrap"><input type="number" id="living" min="0" max="200000" step="500" value="8000"><span>元/月</span></div>
+        </div>
+        <input type="range" id="livingRange" min="2000" max="30000" step="500" value="8000">
+        <div class="hint">现金流安全垫 = 剩余流动资金 ÷ (家庭月固定开支 + 房贷月供)</div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="试算结果">
+      <h2>三方案实时对比（省利息 vs 现金流安全垫）</h2>
+
+      <div id="banner" class="alert ok"></div>
+
+      <div class="cards" id="cards"></div>
+
+      <div class="bars">
+        <div class="bar-box">
+          <h3>剩余总利息对比（越短越省钱）</h3>
+          <div id="interestBars"></div>
+        </div>
+        <div class="bar-box">
+          <h3>剩余应急金可扛月数（红线：至少 6 个月）</h3>
+          <div id="runwayBars"></div>
+        </div>
+      </div>
+
+      <div class="notes">
+        <h3>计算口径与交叉核验说明（非常之结论，需要非常之证据）</h3>
+        <ul>
+          <li><strong>等额本息</strong>：月利率 <code>r = 年利率 / 12</code>，月供 <code>M = P × r × (1+r)^n / [(1+r)^n - 1]</code>（利率为 0 时 <code>M = P / n</code>）。“缩短年限”方案按原月供 <code>M</code> 逐月扣息还本，末期按实际剩余本息结清。</li>
+          <li><strong>等额本金</strong>：每月固定还本 <code>b = P / n</code>，当月利息 <code>= 剩余本金 × r</code>。“缩短年限”方案保持每月固定还本额 <code>b</code> 不变，逐月递减算息至清偿。</li>
+          <li><strong>净省利息</strong> = 原方案剩余总利息 − 新方案剩余总利息 − 违约金（<code>提前还款额 × 违约金比例</code>）。</li>
+          <li><strong>稳健理财对照</strong>：假设把同等金额的“提前还款额”按设定年化月复利投资同等期限（不计税费与波动），展示其利息收益，方便与房贷利率直观比较。</li>
+          <li><strong>核查红线</strong>：本页面结果仅供家庭讨论参考。不同银行在“缩短年限”时的月供微调、当月计息天数及重定价日存在细微差异，<strong>正式提交前请务必用贷款银行 App 自带的提前还款试算器输入同组数字交叉核对</strong>。</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  const DEFAULTS = {
+    mode: "emi",
+    principal: 100,
+    rate: 3.3,
+    months: 240,
+    prepay: 30,
+    penalty: 0,
+    investRate: 2.0,
+    liquid: 50,
+    living: 8000
+  };
+
+  let mode = DEFAULTS.mode;
+
+  const pairs = [
+    ["principal", "principalRange"],
+    ["rate", "rateRange"],
+    ["months", "monthsRange"],
+    ["prepay", "prepayRange"],
+    ["penalty", "penaltyRange"],
+    ["investRate", "investRateRange"],
+    ["liquid", "liquidRange"],
+    ["living", "livingRange"]
+  ];
+
+  const el = id => document.getElementById(id);
+
+  function fmtMoney(n) {
+    if (!Number.isFinite(n)) return "—";
+    return n.toLocaleString("zh-CN", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  }
+
+  function fmtWan(n) {
+    if (!Number.isFinite(n)) return "—";
+    return (n / 10000).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " 万";
+  }
+
+  function fmtMonths(m) {
+    if (!Number.isFinite(m) || m <= 0) return "0 期";
+    const y = Math.floor(m / 12);
+    const rem = m % 12;
+    return `${m} 期（${y} 年${rem ? " " + rem + " 个月" : ""}）`;
+  }
+
+  // 等额本息月供
+  function calcEmiPayment(P, r, n) {
+    if (P <= 0 || n <= 0) return 0;
+    if (r === 0) return P / n;
+    const factor = Math.pow(1 + r, n);
+    return P * r * factor / (factor - 1);
+  }
+
+  // 逐月模拟等额本息（精确末期残余）
+  function simulateEmiByMonths(P, r, n) {
+    if (P <= 0 || n <= 0) return { months: 0, firstPay: 0, lastPay: 0, totalInterest: 0, monthlyDrop: 0 };
+    const M = calcEmiPayment(P, r, n);
+    let bal = P;
+    let totalInterest = 0;
+    let lastPay = M;
+    for (let i = 1; i <= n; i++) {
+      const interest = bal * r;
+      totalInterest += interest;
+      if (i === n || bal + interest <= M + 0.01) {
+        lastPay = bal + interest;
+        bal = 0;
+        return { months: i, firstPay: M, lastPay, totalInterest, monthlyDrop: 0 };
+      }
+      bal = bal + interest - M;
+    }
+    return { months: n, firstPay: M, lastPay, totalInterest, monthlyDrop: 0 };
+  }
+
+  // 逐月模拟等额本息（保持原月供 M，缩短年限）
+  function simulateEmiShorten(P, r, targetM) {
+    if (P <= 0) return { months: 0, firstPay: 0, lastPay: 0, totalInterest: 0, monthlyDrop: 0 };
+    if (targetM <= P * r + 0.01) {
+      return { months: Infinity, firstPay: targetM, lastPay: targetM, totalInterest: Infinity, monthlyDrop: 0 };
+    }
+    let bal = P;
+    let totalInterest = 0;
+    let m = 0;
+    let lastPay = 0;
+    while (bal > 0.01 && m < 1200) {
+      m++;
+      const interest = bal * r;
+      totalInterest += interest;
+      if (bal + interest <= targetM + 0.01) {
+        lastPay = bal + interest;
+        bal = 0;
+        break;
+      }
+      bal = bal + interest - targetM;
+    }
+    return { months: m, firstPay: m === 1 ? lastPay : targetM, lastPay, totalInterest, monthlyDrop: 0 };
+  }
+
+  // 逐月模拟等额本金（按固定期数）
+  function simulateEpByMonths(P, r, n) {
+    if (P <= 0 || n <= 0) return { months: 0, firstPay: 0, lastPay: 0, totalInterest: 0, monthlyDrop: 0 };
+    const principalPart = P / n;
+    let bal = P;
+    let totalInterest = 0;
+    let firstPay = 0;
+    let lastPay = 0;
+    for (let i = 1; i <= n; i++) {
+      const interest = bal * r;
+      const pay = i === n ? bal + interest : principalPart + interest;
+      if (i === 1) firstPay = pay;
+      lastPay = pay;
+      totalInterest += interest;
+      bal = Math.max(0, bal - principalPart);
+    }
+    return { months: n, firstPay, lastPay, totalInterest, monthlyDrop: principalPart * r };
+  }
+
+  // 逐月模拟等额本金（保持原每月还本额不变，缩短年限）
+  function simulateEpShorten(P, r, fixedPrincipalPart) {
+    if (P <= 0) return { months: 0, firstPay: 0, lastPay: 0, totalInterest: 0, monthlyDrop: 0 };
+    let bal = P;
+    let totalInterest = 0;
+    let m = 0;
+    let firstPay = 0;
+    let lastPay = 0;
+    while (bal > 0.01 && m < 1200) {
+      m++;
+      const interest = bal * r;
+      const part = Math.min(bal, fixedPrincipalPart);
+      const pay = part + interest;
+      if (m === 1) firstPay = pay;
+      lastPay = pay;
+      totalInterest += interest;
+      bal -= part;
+    }
+    return { months: m, firstPay, lastPay, totalInterest, monthlyDrop: fixedPrincipalPart * r };
+  }
+
+  function calcInvestGain(amount, annualRatePct, months) {
+    if (amount <= 0 || annualRatePct <= 0 || months <= 0) return 0;
+    const r = annualRatePct / 100 / 12;
+    return amount * (Math.pow(1 + r, months) - 1);
+  }
+
+  function runwayInfo(remainLiquid, living, monthlyMortgage) {
+    const monthlyBurn = living + monthlyMortgage;
+    if (remainLiquid < 0) return { months: -1, level: "danger", label: "资金不足" };
+    if (monthlyBurn <= 0) return { months: 999, level: "ok", label: "极充裕" };
+    const m = remainLiquid / monthlyBurn;
+    if (m < 6) return { months: m, level: "danger", label: `${m.toFixed(1)} 个月（红线警告）` };
+    if (m < 12) return { months: m, level: "warn", label: `${m.toFixed(1)} 个月（偏紧）` };
+    return { months: m, level: "ok", label: `${m.toFixed(1)} 个月（安全）` };
+  }
+
+  function update() {
+    const P = Math.max(0, Number(el("principal").value) || 0) * 10000;
+    const annualRate = Math.max(0, Number(el("rate").value) || 0);
+    const r = annualRate / 100 / 12;
+    const n = Math.max(1, Math.round(Number(el("months").value) || 1));
+
+    // 自动限制提前还款滑块上限
+    el("prepayRange").max = Math.max(10, Math.round(P / 10000));
+    let prepayWan = Math.max(0, Number(el("prepay").value) || 0);
+    if (prepayWan * 10000 > P) {
+      prepayWan = +(P / 10000).toFixed(2);
+    }
+    const E = prepayWan * 10000;
+    const penaltyPct = Math.max(0, Number(el("penalty").value) || 0);
+    const penaltyCost = E * penaltyPct / 100;
+    const investRate = Math.max(0, Number(el("investRate").value) || 0);
+    const liquid = Math.max(0, Number(el("liquid").value) || 0) * 10000;
+    const living = Math.max(0, Number(el("living").value) || 0);
+
+    el("yearsHint").textContent = `折合 ${Math.floor(n / 12)} 年 ${n % 12} 个月`;
+
+    const remainP = Math.max(0, P - E);
+
+    let base, shorten, reduce;
+    if (mode === "emi") {
+      base = simulateEmiByMonths(P, r, n);
+      shorten = simulateEmiShorten(remainP, r, base.firstPay);
+      reduce = simulateEmiByMonths(remainP, r, n);
+    } else {
+      base = simulateEpByMonths(P, r, n);
+      shorten = simulateEpShorten(remainP, r, P / n);
+      reduce = simulateEpByMonths(remainP, r, n);
+    }
+
+    const remainLiquidBase = liquid;
+    const remainLiquidAfter = liquid - E - penaltyCost;
+
+    const rwBase = runwayInfo(remainLiquidBase, living, base.firstPay);
+    const rwShorten = runwayInfo(remainLiquidAfter, living, shorten.firstPay);
+    const rwReduce = runwayInfo(remainLiquidAfter, living, reduce.firstPay);
+
+    const netSaveShorten = base.totalInterest - shorten.totalInterest - penaltyCost;
+    const netSaveReduce = base.totalInterest - reduce.totalInterest - penaltyCost;
+    const investGain = calcInvestGain(E, investRate, n);
+
+    // 顶部提示条
+    const banner = el("banner");
+    if (remainLiquidAfter < 0) {
+      banner.className = "alert danger";
+      banner.textContent = `⚠️ 现金不足：提前还款 ${fmtWan(E)} + 违约金 ${fmtMoney(penaltyCost)} 元已超过当前流动资金 ${fmtWan(liquid)}，请调低提前还款额。`;
+    } else if (rwShorten.months < 6 || rwReduce.months < 6) {
+      banner.className = "alert danger";
+      banner.textContent = `⚠️ 安全垫低于 6 个月红线！提前还 ${fmtWan(E)} 后仅剩 ${fmtWan(remainLiquidAfter)}，在“缩短年限”方案下仅够扛 ${rwShorten.months.toFixed(1)} 个月，“减少月供”仅够扛 ${rwReduce.months.toFixed(1)} 个月，建议保留更多应急金。`;
+    } else if (investRate > annualRate) {
+      banner.className = "alert warn";
+      banner.textContent = `💡 提示：你的稳健理财预期年化（${investRate.toFixed(2)}%）高于房贷利率（${annualRate.toFixed(2)}%）。若理财收益确实稳健可兑现，不提前还反而可能在利差上更划算。`;
+    } else {
+      const extraSave = netSaveShorten - netSaveReduce;
+      banner.className = "alert ok";
+      banner.textContent = `✅ 现金流安全垫达标：“缩短年限”比“减少月供”多省约 ${fmtWan(extraSave)} 利息，但“减少月供”每月可多释放 ${fmtMoney(shorten.firstPay - reduce.firstPay)} 元现金流（安全垫多扛 ${(rwReduce.months - rwShorten.months).toFixed(1)} 个月）。`;
+    }
+
+    const plans = [
+      {
+        title: "方案 A：不提前还",
+        tag: "基准对照",
+        tagCls: "gray",
+        highlight: false,
+        headline: fmtWan(base.totalInterest),
+        headlineUnit: "剩余总利息",
+        rows: [
+          [mode === "emi" ? "当前月供" : "首月月供", `${fmtMoney(base.firstPay)} 元`],
+          ["剩余期数", fmtMonths(base.months)],
+          ["净省利息（扣违约金）", "0 元"],
+          [`同期 ${investRate.toFixed(1)}% 理财收益参考`, `+${fmtWan(investGain)}`],
+          ["剩余流动资金", fmtWan(remainLiquidBase)]
+        ],
+        runway: rwBase,
+        interest: base.totalInterest
+      },
+      {
+        title: "方案 B：缩短年限",
+        tag: "最省利息",
+        tagCls: "blue",
+        highlight: remainLiquidAfter >= 0 && rwShorten.months >= 6 && E > 0,
+        headline: remainP === 0 ? "0.00 万" : fmtWan(shorten.totalInterest),
+        headlineUnit: "剩余总利息",
+        rows: [
+          [mode === "emi" ? "新月供（基本不变）" : "新首月月供", `${fmtMoney(shorten.firstPay)} 元`],
+          ["新剩余期数", remainP === 0 ? "已结清" : `${fmtMonths(shorten.months)}（缩减 ${base.months - shorten.months} 期）`],
+          ["净省利息（扣违约金）", `${netSaveShorten >= 0 ? "+" : ""}${fmtWan(netSaveShorten)}`],
+          ["违约金成本", `${fmtMoney(penaltyCost)} 元`],
+          ["还完后剩余流动资金", fmtWan(remainLiquidAfter)]
+        ],
+        runway: rwShorten,
+        interest: shorten.totalInterest
+      },
+      {
+        title: "方案 C：减少月供",
+        tag: "现金流更松",
+        tagCls: "blue",
+        highlight: remainLiquidAfter >= 0 && rwShorten.months < 6 && rwReduce.months >= 6 && E > 0,
+        headline: remainP === 0 ? "0.00 万" : fmtWan(reduce.totalInterest),
+        headlineUnit: "剩余总利息",
+        rows: [
+          [mode === "emi" ? "新月供" : "新首月月供", `${fmtMoney(reduce.firstPay)} 元（月减 ${fmtMoney(base.firstPay - reduce.firstPay)} 元）`],
+          ["剩余期数", remainP === 0 ? "已结清" : fmtMonths(reduce.months)],
+          ["净省利息（扣违约金）", `${netSaveReduce >= 0 ? "+" : ""}${fmtWan(netSaveReduce)}`],
+          ["违约金成本", `${fmtMoney(penaltyCost)} 元`],
+          ["还完后剩余流动资金", fmtWan(remainLiquidAfter)]
+        ],
+        runway: rwReduce,
+        interest: reduce.totalInterest
+      }
+    ];
+
+    el("cards").innerHTML = plans.map(p => `
+      <div class="plan ${p.highlight ? "highlight" : ""}">
+        <div class="plan-head">
+          <div class="plan-title">${p.title}</div>
+          <span class="tag ${p.tagCls}">${p.tag}</span>
+        </div>
+        <div class="big">${p.headline}<small>${p.headlineUnit}</small></div>
+        ${p.rows.map(([k, v]) => `<div class="kv"><span>${k}</span><strong>${v}</strong></div>`).join("")}
+        <div class="kv">
+          <span>应急金可扛月数</span>
+          <span class="pill ${p.runway.level}">${p.runway.label}</span>
+        </div>
+      </div>
+    `).join("");
+
+    // 柱状对比：剩余总利息
+    const maxInterest = Math.max(base.totalInterest, 1);
+    el("interestBars").innerHTML = plans.map((p, idx) => {
+      const pct = Math.min(100, Math.max(0, (p.interest / maxInterest) * 100));
+      const color = idx === 0 ? "#94a3b8" : idx === 1 ? "#1a56db" : "#0f766e";
+      return `
+        <div class="bar-row">
+          <div class="bar-label"><span>${p.title}</span><strong>${fmtWan(p.interest)}</strong></div>
+          <div class="track"><div class="fill" style="width:${pct.toFixed(1)}%;background:${color}"></div></div>
+        </div>
+      `;
+    }).join("");
+
+    // 柱状对比：安全垫月数
+    const capMonths = Math.max(24, rwBase.months, rwShorten.months, rwReduce.months);
+    el("runwayBars").innerHTML = plans.map(p => {
+      const m = Math.max(0, p.runway.months);
+      const pct = Math.min(100, (m / capMonths) * 100);
+      const color = p.runway.level === "danger" ? "#dc2626" : p.runway.level === "warn" ? "#d97706" : "#0f766e";
+      return `
+        <div class="bar-row">
+          <div class="bar-label"><span>${p.title}</span><strong>${p.runway.label}</strong></div>
+          <div class="track"><div class="fill" style="width:${pct.toFixed(1)}%;background:${color}"></div></div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // 双向绑定输入框与滑块
+  pairs.forEach(([numId, rangeId]) => {
+    const numEl = el(numId);
+    const rangeEl = el(rangeId);
+    numEl.addEventListener("input", () => {
+      rangeEl.value = numEl.value;
+      update();
+    });
+    rangeEl.addEventListener("input", () => {
+      numEl.value = rangeEl.value;
+      update();
+    });
+  });
+
+  document.querySelectorAll(".seg button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      mode = btn.dataset.mode;
+      document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("active", b === btn));
+      update();
+    });
+  });
+
+  el("resetBtn").addEventListener("click", () => {
+    mode = DEFAULTS.mode;
+    document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+    Object.keys(DEFAULTS).forEach(k => {
+      if (k === "mode") return;
+      el(k).value = DEFAULTS[k];
+      el(k + "Range").value = DEFAULTS[k];
+    });
+    update();
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>

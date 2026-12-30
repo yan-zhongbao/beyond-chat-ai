@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日服药打卡 · BeyondChatAI 06-02</title>
+<style>
+  :root {
+    --bg: #f6f7f4;
+    --card: #ffffff;
+    --text: #141a1f;
+    --muted: #52606d;
+    --border: #d8dee4;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --green-border: #16a34a;
+    --amber-bg: #fef9c3;
+    --amber-text: #854d0e;
+    --scale: 1;
+  }
+  body.xl { --scale: 1.18; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 16px 14px 36px;
+  }
+  .hero {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .date {
+    font-size: calc(26px * var(--scale));
+    font-weight: 800;
+    margin: 0;
+  }
+  .weekday {
+    font-size: calc(18px * var(--scale));
+    color: var(--muted);
+    margin: 4px 0 12px;
+  }
+  .progress-pill {
+    display: inline-block;
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: calc(20px * var(--scale));
+    font-weight: 800;
+    background: var(--amber-bg);
+    color: var(--amber-text);
+  }
+  .progress-pill.all-done {
+    background: var(--green-bg);
+    color: var(--green);
+  }
+  .notice {
+    font-size: 13px;
+    color: var(--muted);
+    background: #eef2f6;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+  }
+  .slot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .slot-btn {
+    width: 100%;
+    text-align: left;
+    border: 3px solid #94a3b8;
+    border-radius: 20px;
+    background: #ffffff;
+    padding: 20px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.06);
+  }
+  .slot-btn:active { transform: scale(0.985); }
+  .slot-btn.done {
+    background: var(--green-bg);
+    border-color: var(--green-border);
+  }
+  .slot-title {
+    font-size: calc(26px * var(--scale));
+    font-weight: 900;
+    color: var(--text);
+    display: block;
+  }
+  .slot-meds {
+    font-size: calc(18px * var(--scale));
+    color: #334155;
+    margin-top: 6px;
+    display: block;
+    font-weight: 600;
+  }
+  .slot-time {
+    font-size: calc(16px * var(--scale));
+    color: var(--muted);
+    margin-top: 6px;
+    display: block;
+  }
+  .slot-btn.done .slot-time {
+    color: var(--green);
+    font-weight: 800;
+  }
+  .check-circle {
+    flex: 0 0 auto;
+    width: calc(68px * var(--scale));
+    height: calc(68px * var(--scale));
+    border-radius: 50%;
+    border: 4px solid #94a3b8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(34px * var(--scale));
+    font-weight: 900;
+    color: transparent;
+    background: #f8fafc;
+  }
+  .slot-btn.done .check-circle {
+    border-color: var(--green-border);
+    background: var(--green);
+    color: #ffffff;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: calc(18px * var(--scale));
+  }
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    text-align: center;
+  }
+  .day-cell {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 2px;
+    background: #fafafa;
+  }
+  .day-cell.today {
+    border: 2px solid #1d4ed8;
+    background: #eff6ff;
+  }
+  .day-name {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .dots {
+    display: flex;
+    justify-content: center;
+    gap: 3px;
+  }
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #d1d5db;
+  }
+  .dot.on { background: var(--green); }
+
+  .family-note {
+    font-size: calc(16px * var(--scale));
+    color: var(--text);
+    white-space: pre-wrap;
+    margin: 0;
+  }
+
+  .tools-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 10px;
+  }
+  .btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn.primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+  .btn.danger { color: #b91c1c; border-color: #fca5a5; }
+
+  .settings {
+    display: none;
+    margin-top: 14px;
+  }
+  .settings.open { display: block; }
+  .form-row {
+    margin-bottom: 12px;
+  }
+  .form-row label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .form-row input, .form-row textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+  }
+
+  /* 大字防误触弹窗 */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 50;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 18px;
+    padding: 22px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+  }
+  .modal h3 {
+    margin: 0 0 10px;
+    font-size: calc(22px * var(--scale));
+  }
+  .modal p {
+    margin: 0 0 18px;
+    font-size: calc(17px * var(--scale));
+    color: var(--muted);
+  }
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .modal-actions button {
+    padding: 14px;
+    border-radius: 12px;
+    font-size: calc(18px * var(--scale));
+    font-weight: 800;
+    border: 2px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+  }
+  .modal-actions .confirm-cancel {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
+  }
+  footer {
+    margin-top: 18px;
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <p class="date" id="todayDate"></p>
+    <p class="weekday" id="todayWeek"></p>
+    <div class="progress-pill" id="progressPill">今天已完成 0 / 3</div>
+  </header>
+
+  <div class="notice">
+    ⚠️ <strong>使用提醒</strong>：下方为《BeyondChatAI》06-02 虚构示例药单，请子女点底部“修改药单”改为医生处方。网页无法在锁屏后台响铃，定时提醒请配合手机自带系统闹钟。
+  </div>
+
+  <main class="slot-list" id="slotList" aria-label="今日服药打卡按钮"></main>
+
+  <section class="card" aria-label="最近7天记录">
+    <h2>最近 7 天打卡记录（左到右：早 / 中 / 晚）</h2>
+    <div class="week-grid" id="weekGrid"></div>
+  </section>
+
+  <section class="card" aria-label="家人提醒与医生备忘">
+    <h2>重要提醒</h2>
+    <p class="family-note" id="noteDisplay"></p>
+  </section>
+
+  <div class="tools-bar">
+    <button type="button" class="btn" id="toggleSizeBtn">切换超大字</button>
+    <button type="button" class="btn" id="toggleSettingsBtn">子女设置 / 修改药单</button>
+    <button type="button" class="btn" id="exportCsvBtn">导出 CSV 备份</button>
+    <button type="button" class="btn" id="exportJsonBtn">导出 JSON</button>
+    <label class="btn" for="importFile">导入恢复</label>
+    <input type="file" id="importFile" accept=".json" hidden>
+  </div>
+
+  <section class="card settings" id="settingsPanel" aria-label="药单设置">
+    <h2>修改药单与提醒（本地保存在本机浏览器）</h2>
+    <div class="form-row">
+      <label for="medMorning">早间药单</label>
+      <input type="text" id="medMorning">
+    </div>
+    <div class="form-row">
+      <label for="medNoon">午间药单</label>
+      <input type="text" id="medNoon">
+    </div>
+    <div class="form-row">
+      <label for="medEvening">晚间药单</label>
+      <input type="text" id="medEvening">
+    </div>
+    <div class="form-row">
+      <label for="familyNoteInput">重要提醒 / 复诊或紧急联系人备注</label>
+      <textarea id="familyNoteInput" rows="3"></textarea>
+    </div>
+    <div class="tools-bar">
+      <button type="button" class="btn primary" id="saveSettingsBtn">保存设置</button>
+      <button type="button" class="btn danger" id="resetTodayBtn">清空今日打卡</button>
+    </div>
+  </section>
+
+  <footer>
+    《BeyondChatAI》06-02 示例成品 · 纯离线单文件，无广告、无账号、不联网
+  </footer>
+</div>
+
+<div class="modal-mask" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle">确认取消打卡？</h3>
+    <p id="modalDesc"></p>
+    <div class="modal-actions">
+      <button type="button" id="modalKeep">保留已吃</button>
+      <button type="button" class="confirm-cancel" id="modalUndo">取消这次</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "beyond_chat_ai_pill_tracker_v1";
+  const SLOTS = [
+    { key: "morning", label: "早上吃药" },
+    { key: "noon", label: "中午吃药" },
+    { key: "evening", label: "晚上吃药" }
+  ];
+
+  const DEFAULT_DATA = {
+    xl: false,
+    meds: {
+      morning: "【示例】降压药 1 片（饭后温水服）",
+      noon: "【示例】维生素 D3 1 粒",
+      evening: "【示例】控糖缓释片 1 片（晚餐随服）"
+    },
+    note: "【示例提醒】服药期间勿饮酒、勿吃西柚；如头晕或漏服请先电话问子女或医生，不要自行加倍补吃。",
+    records: {}
+  };
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function dateKey(d) {
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+  function nowTimeStr() {
+    const d = new Date();
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredClone(DEFAULT_DATA);
+      const parsed = JSON.parse(raw);
+      return {
+        xl: Boolean(parsed.xl),
+        meds: Object.assign({}, DEFAULT_DATA.meds, parsed.meds || {}),
+        note: typeof parsed.note === "string" ? parsed.note : DEFAULT_DATA.note,
+        records: parsed.records && typeof parsed.records === "object" ? parsed.records : {}
+      };
+    } catch {
+      return structuredClone(DEFAULT_DATA);
+    }
+  }
+
+  let data = loadData();
+  let currentDay = dateKey(new Date());
+  let pendingUndoSlot = null;
+
+  function saveData() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch {
+      alert("浏览器存储受限，建议导出备份文件。");
+    }
+  }
+
+  function getTodayRecord() {
+    if (!data.records[currentDay]) data.records[currentDay] = {};
+    return data.records[currentDay];
+  }
+
+  function renderHeader() {
+    const now = new Date();
+    const weeks = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+    document.getElementById("todayDate").textContent = `${now.getMonth() + 1} 月 ${now.getDate()} 日`;
+    document.getElementById("todayWeek").textContent = `${now.getFullYear()} 年 · ${weeks[now.getDay()]}`;
+
+    const rec = getTodayRecord();
+    const doneCount = SLOTS.filter(s => Boolean(rec[s.key])).length;
+    const pill = document.getElementById("progressPill");
+    if (doneCount === SLOTS.length) {
+      pill.textContent = `今天全部完成（${doneCount} / ${SLOTS.length}）`;
+      pill.classList.add("all-done");
+    } else {
+      pill.textContent = `今天已完成 ${doneCount} / ${SLOTS.length}`;
+      pill.classList.remove("all-done");
+    }
+  }
+
+  function renderSlots() {
+    const rec = getTodayRecord();
+    const container = document.getElementById("slotList");
+    container.innerHTML = "";
+    SLOTS.forEach(slot => {
+      const time = rec[slot.key];
+      const done = Boolean(time);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "slot-btn" + (done ? " done" : "");
+      btn.setAttribute("aria-pressed", String(done));
+      btn.innerHTML = `
+        <div>
+          <span class="slot-title">${slot.label}</span>
+          <span class="slot-meds"></span>
+          <span class="slot-time">${done ? `已服药 · ${time}` : "还没吃 · 点一下打卡"}</span>
+        </div>
+        <div class="check-circle" aria-hidden="true">${done ? "✓" : ""}</div>
+      `;
+      btn.querySelector(".slot-meds").textContent = data.meds[slot.key] || "未填写药名";
+      btn.addEventListener("click", () => handleSlotClick(slot));
+      container.appendChild(btn);
+    });
+  }
+
+  function renderWeek() {
+    const grid = document.getElementById("weekGrid");
+    grid.innerHTML = "";
+    const today = new Date();
+    const shortWeeks = ["日", "一", "二", "三", "四", "五", "六"];
+    for (let offset = 6; offset >= 0; offset--) {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
+      const k = dateKey(d);
+      const rec = data.records[k] || {};
+      const cell = document.createElement("div");
+      cell.className = "day-cell" + (offset === 0 ? " today" : "");
+      cell.innerHTML = `
+        <div class="day-name">${offset === 0 ? "今天" : `${d.getDate()}日(${shortWeeks[d.getDay()]})`}</div>
+        <div class="dots">
+          ${SLOTS.map(s => `<span class="dot ${rec[s.key] ? "on" : ""}" title="${s.label}: ${rec[s.key] || "未打卡"}"></span>`).join("")}
+        </div>
+      `;
+      grid.appendChild(cell);
+    }
+  }
+
+  function renderNoteAndSettings() {
+    document.getElementById("noteDisplay").textContent = data.note;
+    document.getElementById("medMorning").value = data.meds.morning;
+    document.getElementById("medNoon").value = data.meds.noon;
+    document.getElementById("medEvening").value = data.meds.evening;
+    document.getElementById("familyNoteInput").value = data.note;
+    document.body.classList.toggle("xl", data.xl);
+    document.getElementById("toggleSizeBtn").textContent = data.xl ? "恢复标准大字" : "切换超大字";
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderSlots();
+    renderWeek();
+    renderNoteAndSettings();
+  }
+
+  function handleSlotClick(slot) {
+    const rec = getTodayRecord();
+    if (!rec[slot.key]) {
+      rec[slot.key] = nowTimeStr();
+      saveData();
+      renderAll();
+    } else {
+      pendingUndoSlot = slot;
+      document.getElementById("modalTitle").textContent = `要取消【${slot.label}】吗？`;
+      document.getElementById("modalDesc").textContent = `刚才在 ${rec[slot.key]} 已打过卡。如果不小心点错了，可以点“取消这次”。`;
+      document.getElementById("confirmModal").classList.add("show");
+    }
+  }
+
+  document.getElementById("modalKeep").addEventListener("click", () => {
+    pendingUndoSlot = null;
+    document.getElementById("confirmModal").classList.remove("show");
+  });
+
+  document.getElementById("modalUndo").addEventListener("click", () => {
+    if (pendingUndoSlot) {
+      delete getTodayRecord()[pendingUndoSlot.key];
+      saveData();
+      renderAll();
+    }
+    pendingUndoSlot = null;
+    document.getElementById("confirmModal").classList.remove("show");
+  });
+
+  document.getElementById("toggleSizeBtn").addEventListener("click", () => {
+    data.xl = !data.xl;
+    saveData();
+    renderNoteAndSettings();
+  });
+
+  document.getElementById("toggleSettingsBtn").addEventListener("click", () => {
+    document.getElementById("settingsPanel").classList.toggle("open");
+  });
+
+  document.getElementById("saveSettingsBtn").addEventListener("click", () => {
+    data.meds.morning = document.getElementById("medMorning").value.trim();
+    data.meds.noon = document.getElementById("medNoon").value.trim();
+    data.meds.evening = document.getElementById("medEvening").value.trim();
+    data.note = document.getElementById("familyNoteInput").value.trim();
+    saveData();
+    document.getElementById("settingsPanel").classList.remove("open");
+    renderAll();
+  });
+
+  document.getElementById("resetTodayBtn").addEventListener("click", () => {
+    if (confirm("确定要清空今天的全部打卡记录吗？")) {
+      data.records[currentDay] = {};
+      saveData();
+      renderAll();
+    }
+  });
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  document.getElementById("exportCsvBtn").addEventListener("click", () => {
+    const days = Object.keys(data.records).sort();
+    const lines = ["\uFEFF日期,早间服药时间,午间服药时间,晚间服药时间"];
+    days.forEach(day => {
+      const r = data.records[day] || {};
+      lines.push([day, r.morning || "", r.noon || "", r.evening || ""].join(","));
+    });
+    downloadFile(`服药打卡记录_${currentDay}.csv`, lines.join("\n"), "text/csv;charset=utf-8");
+  });
+
+  document.getElementById("exportJsonBtn").addEventListener("click", () => {
+    downloadFile(`服药打卡备份_${currentDay}.json`, JSON.stringify(data, null, 2), "application/json;charset=utf-8");
+  });
+
+  document.getElementById("importFile").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!parsed || typeof parsed !== "object" || !parsed.meds) throw new Error("格式不正确");
+        data = {
+          xl: Boolean(parsed.xl),
+          meds: Object.assign({}, DEFAULT_DATA.meds, parsed.meds),
+          note: typeof parsed.note === "string" ? parsed.note : DEFAULT_DATA.note,
+          records: parsed.records && typeof parsed.records === "object" ? parsed.records : {}
+        };
+        saveData();
+        renderAll();
+        alert("备份已成功恢复！");
+      } catch {
+        alert("导入失败：请选择本页面导出的 JSON 备份文件。");
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file, "utf-8");
+  });
+
+  // 跨午夜自动重置到新的一天
+  setInterval(() => {
+    const nextDay = dateKey(new Date());
+    if (nextDay !== currentDay) {
+      currentDay = nextDay;
+      renderAll();
+    }
+  }, 30000);
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

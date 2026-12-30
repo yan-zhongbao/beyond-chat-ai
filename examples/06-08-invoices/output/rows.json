@@ -1,0 +1,48 @@
+[
+  {
+    "source": "01.pdf",
+    "status": "included",
+    "id": "DEMO-001",
+    "date": "2026-11-05",
+    "seller": "Example Cafe",
+    "item": "Meal",
+    "total": "128.50",
+    "note": "",
+    "renamed": "2026-11-05_Meal_128.50CNY_DEMO-001.pdf"
+  },
+  {
+    "source": "02.pdf",
+    "status": "included",
+    "id": "DEMO-002",
+    "date": "2026-11-06",
+    "seller": "Example Transit",
+    "item": "Transit",
+    "total": "63.20",
+    "note": "",
+    "renamed": "2026-11-06_Transit_63.20CNY_DEMO-002.pdf"
+  },
+  {
+    "source": "03.pdf",
+    "status": "duplicate",
+    "id": "DEMO-001",
+    "date": "2026-11-05",
+    "seller": "Example Cafe",
+    "item": "Meal",
+    "total": "128.50",
+    "note": "与 01.pdf 完全相同"
+  },
+  {
+    "source": "04.pdf",
+    "status": "review",
+    "note": "无文本层，需人工核对"
+  },
+  {
+    "source": "05.pdf",
+    "status": "review",
+    "id": "DEMO-004",
+    "date": "2026-11-07",
+    "seller": "Example Store",
+    "item": "Supplies",
+    "note": "Total incl. tax CNY 缺失或无法唯一识别"
+  }
+]

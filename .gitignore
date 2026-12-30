@@ -1,0 +1,10 @@
+# 忽略本地临时文件与任何私密草稿
+SKILL.md
+*.private.md
+private/
+drafts/
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.env
