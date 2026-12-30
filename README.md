@@ -2,6 +2,9 @@
 
 > **BeyondChatAI** —— 一本写给普通人的实证式 AI 生活指南。  
 > 不贩卖焦虑，不追热点工具，不堆提示词黑话；只解决一个问题：**打破“把 AI 只当搜索引擎和写周报工具”的想象力天花板，让 AI 真正和你的身体数据、家庭事务、现实物品与电脑系统发生交互。**
+>
+> 🌐 **在线导览与离线工具试用（GitHub Pages）**：https://yan-zhongbao.github.io/beyond-chat-ai/  
+> 直接在线试用：[房贷提前还贷试算器](https://yan-zhongbao.github.io/beyond-chat-ai/examples/02-08-mortgage/mortgage_calc.html) ｜ [老人大字服药打卡器](https://yan-zhongbao.github.io/beyond-chat-ai/examples/06-02-pill-tracker/pill_tracker.html) ｜ [随身离线行程票夹](https://yan-zhongbao.github.io/beyond-chat-ai/examples/07-06-trip-pocket/trip_pocket.html)
 
 ---
 

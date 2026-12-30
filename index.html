@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 还能这样用：走出聊天框的实用生活指南（BeyondChatAI）</title>
+<meta name="description" content="BeyondChatAI 是一本写给普通人的实证式 AI 生活指南，涵盖 72 条按 L1/L2/L3 分级的实用场景与多款纯离线单文件 HTML 生活小工具。">
+<meta name="keywords" content="AI 实用指南, BeyondChatAI, 人工智能生活应用, 离线 HTML 工具, 房贷试算器, 老人服药打卡, 离线旅行票夹">
+<meta property="og:title" content="AI 还能这样用：走出聊天框的实用生活指南（BeyondChatAI）">
+<meta property="og:description" content="打破“只把 AI 当搜索框和写周报工具”的天花板：72 条 L1-L3 分级场景 + 纯离线单文件 HTML 成品在线试用。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yan-zhongbao.github.io/beyond-chat-ai/">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #161e2e;
+    --muted: #526071;
+    --border: #dfe5ed;
+    --navy: #14365d;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --ok: #047857;
+    --ok-bg: #ecfdf5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+  }
+  .hero {
+    background: linear-gradient(135deg, #102a47 0%, #1c4d84 100%);
+    color: #fff;
+    padding: 44px 20px 38px;
+  }
+  .hero-inner, .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+  .eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    margin-bottom: 12px;
+    letter-spacing: 0.03em;
+  }
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(24px, 4vw, 34px);
+    line-height: 1.25;
+  }
+  .hero p {
+    margin: 0 0 20px;
+    max-width: 720px;
+    color: #dbeafe;
+    font-size: 15.5px;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .btn {
+    display: inline-block;
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .btn.white { background: #fff; color: var(--navy); }
+  .btn.ghost { background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255, 255, 255, 0.35); }
+  .wrap { padding: 28px 18px 48px; }
+  section { margin-bottom: 30px; }
+  h2 {
+    margin: 0 0 14px;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lead {
+    margin: -6px 0 14px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 820px) {
+    .grid-3 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  }
+  .tag {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ok-bg);
+    color: var(--ok);
+    margin-bottom: 8px;
+  }
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+  }
+  .card p {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .card-link {
+    display: inline-block;
+    text-decoration: none;
+    background: var(--accent);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .card-link:hover { background: #1e40af; }
+
+  .rule-banner {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 14px;
+    margin-bottom: 26px;
+  }
+
+  .toc {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .toc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #eef1f5;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .toc-row:last-child { border-bottom: none; }
+  .toc-row:hover { background: #f8fafc; }
+  .toc-title { font-weight: 700; font-size: 14.5px; }
+  .toc-sub { font-size: 12.5px; color: var(--muted); }
+  .toc-badge {
+    flex: 0 0 auto;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <span class="eyebrow">BeyondChatAI · v0.3 开源电子书</span>
+      <h1>AI 还能这样用：走出聊天框的实用生活指南</h1>
+      <p>不贩卖焦虑，不追热点工具，不堆提示词黑话。72 条按 L1 / L2 / L3 从易到难排布的真实生活场景，让 AI 真正和你的身体数据、家庭事务、现实物品与电脑系统发生交互。</p>
+      <div class="hero-actions">
+        <a class="btn white" href="#tools">直接试用离线 HTML 成品</a>
+        <a class="btn ghost" href="https://github.com/yan-zhongbao/beyond-chat-ai">前往 GitHub 阅读全书</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="rule-banner">
+      <strong>贯穿全书的一条铁律：非常之结论，需要非常之证据。</strong> 当 AI 给出让你吃惊、吓人、反常识或影响重大判断的说法时，先怀疑幻觉、识图错行与口径偏差，要求拿出原始出处再由自己核查。
+    </div>
+
+    <section id="tools">
+      <h2>在线试用：3 个纯离线单文件 HTML 成品</h2>
+      <p class="lead">所有工具均为单文件 HTML，零外部依赖、零广告、不上传个人数据；既可在这里直接点开试用，也可以下载到电脑或手机离线永久使用。</p>
+      <div class="grid-3">
+        <article class="card">
+          <div>
+            <span class="tag">02-08 · L2 轻量动手</span>
+            <h3>房贷提前还贷滑块试算器</h3>
+            <p>支持等额本息/等额本金切换，实时拖动滑块对比“不提前还 / 缩短年限 / 减少月供”的总省利息与应急金 6 个月红线。</p>
+          </div>
+          <a class="card-link" href="examples/02-08-mortgage/mortgage_calc.html">立即打开试算器 →</a>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="tag">06-02 · L2 轻量动手</span>
+            <h3>老人大字每日服药打卡器</h3>
+            <p>超大按钮与字号切换、防误触取消二次弹窗、跨日自动重置、近 7 天绿点记录，以及 CSV/JSON 备份导出与恢复。</p>
+          </div>
+          <a class="card-link" href="examples/06-02-pill-tracker/pill_tracker.html">立即打开打卡器 →</a>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="tag">07-06 · L2 轻量动手</span>
+            <h3>随身离线行程票夹</h3>
+            <p>适配手机竖屏，断网也能 1 秒切换每日时间轴、复制预订号、查看避坑卡，并将酒店地址与饮食过敏说明全屏放大亮给司机看。</p>
+          </div>
+          <a class="card-link" href="examples/07-06-trip-pocket/trip_pocket.html">立即打开旅行票夹 →</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="chapters">
+      <h2>全书目录（共 72 条 · GitHub 原文阅读）</h2>
+      <p class="lead">每章内部严格按 L1 零门槛 → L2 轻量动手 → L3 进阶折腾 排列，按需翻阅即可。</p>
+      <div class="toc">
+        <a class="toc-row" href="https://github.com/yan-zhongbao/beyond-chat-ai/blob/main/book/00-opening.md">
+          <div><div class="toc-title">第 0 章：先拆掉“聊天框”的墙</div><div class="toc-sub">四个台阶、五个朴素习惯与三条不能碰的底线</div></div>
+          <span class="toc-badge">总纲</span>
+        </a>
+        <a class="toc-row" href="https://github.com/yan-zhongbao/beyond-chat-ai/blob/main/book/01-health.md">
+          <div><div class="toc-title">第 1 章：健康、就医与身心管理（11 条）</div><div class="toc-sub">跨年体检慢变化、30 秒就诊摘要、长辈拍药盒防重复、手表负荷复盘</div></div>
+          <span class="toc-badge">7 L1 / 2 L2 / 2 L3</span>
+        </a>
+        <a class="toc-row" href="https://github.com/yan-zhongbao/beyond-chat-ai/blob/main/book/02-money-risk.md">
+          <div><div class="toc-title">第 2 章：钱、合同与风险防坑（9 条）</div><div class="toc-sub">保险拒赔对抗审查、合同排雷、CSV 账单止血、房贷滑块试算器</div></div>
+          <span class="toc-badge">4 L1 / 4 L2 / 1 L3</span>
+        </a>
+        <a class="toc-row" href="https://github.com/yan-zhongbao/beyond-chat-ai/blob/main/book/03-family.md">
+          <div><div class="toc-title">第 3 章：家庭、亲子与长辈照护（9 条）</div><div class="toc-sub">拍铭牌找说明书、全家尺码档案、拍照找东西视觉索引、家族口述史</div></div>
+          <span class="toc-badge">4 L1 / 4 L2 / 1 L3</span>
+        </a>
+        <a class="toc-row" href="https://github.com/yan-zhongbao/beyond-chat-ai/blob/main/book/04-self-data.md">
+          <div><div class="toc-title">第 4 章：照见自己——盘活历史笔记与个人数据（9 条）</div><div class="toc-sub">睡前语音复盘、个人决策错题本、本地 Agent 跨年照镜、联通笔记库</div></div>
+          <span class="toc-badge">2 L1 / 2 L2 / 5 L3</span>
+        </a>
+        <a class="toc-row" href="https://github.com/yan-zhongbao/beyond-chat-ai/blob/main/book/05-learning-work.md">
+          <div><div class="toc-title">第 5 章：学习、阅读与工作减负（5 条）</div><div class="toc-sub">政策原文个人影响解读、多源信息降噪、语音句块银行、本地研究台</div></div>
+          <span class="toc-badge">3 L1 / 1 L2 / 1 L3</span>
+        </a>
+        <a class="toc-row" href="https://github.com/yan-zhongbao/beyond-chat-ai/blob/main/book/06-automation-privacy.md">
+          <div><div class="toc-title">第 6 章：不懂代码也能动手——生活自动化与数字安全（9 条）</div><div class="toc-sub">单文件 HTML 工具、快捷指令物理触发、截图转 .ics 日历、批量票据汇总</div></div>
+          <span class="toc-badge">1 L1 / 4 L2 / 4 L3</span>
+        </a>
+        <a class="toc-row" href="https://github.com/yan-zhongbao/beyond-chat-ai/blob/main/book/07-creativity-play.md">
+          <div><div class="toc-title">第 7 章：创造力、旅行与好玩的小事（11 条）</div><div class="toc-sub">拍外文菜单、实时视频现场助手、离线行程票夹、家人原创歌、实体绘本</div></div>
+          <span class="toc-badge">5 L1 / 4 L2 / 2 L3</span>
+        </a>
+        <a class="toc-row" href="https://github.com/yan-zhongbao/beyond-chat-ai/blob/main/book/08-challenges.md">
+          <div><div class="toc-title">第 8 章：进阶挑战室（2 条起步，持续叠加）</div><div class="toc-sub">极简智能电视启动器 App、自造 Chrome/Edge 私人浏览器扩展</div></div>
+          <span class="toc-badge">2 L3·挑战</span>
+        </a>
+        <a class="toc-row" href="https://github.com/yan-zhongbao/beyond-chat-ai/blob/main/book/09-boundaries.md">
+          <div><div class="toc-title">第 9 章：尾声——把什么留给人类自己（7 条）</div><div class="toc-sub">不可外包的决定、防思维变钝、顺从偏差、隐私分级与过度工程陷阱</div></div>
+          <span class="toc-badge">认知边界</span>
+        </a>
+        <a class="toc-row" href="https://github.com/yan-zhongbao/beyond-chat-ai/blob/main/appendix/tools-guide.md">
+          <div><div class="toc-title">附录 A：能力 → 工具对照表</div><div class="toc-sub">国内直连友好 / 海外前沿旗舰双栏对照与隐私分级速查</div></div>
+          <span class="toc-badge">附录</span>
+        </a>
+        <a class="toc-row" href="https://github.com/yan-zhongbao/beyond-chat-ai/blob/main/examples/README.md">
+          <div><div class="toc-title">可复做样例说明（共 6 个案例）</div><div class="toc-sub">合成测试数据、校验过程、脚本与离线 HTML 成品索引</div></div>
+          <span class="toc-badge">样例</span>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      <span>书稿正文采用 <a href="https://github.com/yan-zhongbao/beyond-chat-ai/blob/main/LICENSE">CC BY-NC-SA 4.0</a>；示例代码与 HTML 工具采用 <a href="https://github.com/yan-zhongbao/beyond-chat-ai/blob/main/LICENSE-CODE">MIT License</a>。</span>
+      <a href="https://github.com/yan-zhongbao/beyond-chat-ai">GitHub 仓库 →</a>
+    </footer>
+  </main>
+</body>
+</html>

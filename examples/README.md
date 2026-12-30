@@ -2,14 +2,14 @@
 
 以下输入均为合成材料，型号、厂商文档、数学公式和运行结果按各案例所述核对。三个单文件 HTML 成品均为纯离线、零外部依赖，直接用电脑或手机浏览器打开即可使用。
 
-| 书中编号 | 输入与产出 | 已验证 |
-|---|---|---|
-| 02-08 | [房贷提前还贷试算器](02-08-mortgage/mortgage_calc.html) | 等额本息/等额本金逐月摊还、缩短年限 vs 减少月供、应急金 6 个月红线告警 |
-| 03-01 | [清晰铭牌](03-01-manual/nameplate.png)、[遮挡铭牌](03-01-manual/nameplate-unreadable.png) | 完整型号和生产月份可匹配官方说明，遮挡图需要补拍 |
-| 06-02 | [老人大字每日服药打卡器](06-02-pill-tracker/pill_tracker.html) | 超大字切换、防误触取消弹窗、跨日自动重置、近 7 天记录与 CSV/JSON 导出恢复 |
-| 06-04 | [订单截图](06-04-calendar/booking.png)、[日历文件](06-04-calendar/flight.ics) | 独立解析核对跨日、跨时区及两条提醒，Android 16 将文件交给 Google 日历 |
-| 06-08 | [五份 PDF](06-08-invoices/input)、[Excel 汇总](06-08-invoices/output/summary.xlsx) | 两份计入、一份重复、两份待核，合计 191.70 元 |
-| 07-06 | [随身离线行程票夹](07-06-trip-pocket/trip_pocket.html) | 手机竖屏三标签切换、预订号一键复制、`[待补]` 缺漏标注、亮屏全屏大字卡 |
+| 书中编号 | 输入与产出 | 在线试用（Pages） | 已验证 |
+|---|---|---|---|
+| 02-08 | [房贷提前还贷试算器](02-08-mortgage/mortgage_calc.html) | [在线打开](https://yan-zhongbao.github.io/beyond-chat-ai/examples/02-08-mortgage/mortgage_calc.html) | 等额本息/等额本金逐月摊还、缩短年限 vs 减少月供、应急金 6 个月红线告警 |
+| 03-01 | [清晰铭牌](03-01-manual/nameplate.png)、[遮挡铭牌](03-01-manual/nameplate-unreadable.png) | — | 完整型号和生产月份可匹配官方说明，遮挡图需要补拍 |
+| 06-02 | [老人大字每日服药打卡器](06-02-pill-tracker/pill_tracker.html) | [在线打开](https://yan-zhongbao.github.io/beyond-chat-ai/examples/06-02-pill-tracker/pill_tracker.html) | 超大字切换、防误触取消弹窗、跨日自动重置、近 7 天记录与 CSV/JSON 导出恢复 |
+| 06-04 | [订单截图](06-04-calendar/booking.png)、[日历文件](06-04-calendar/flight.ics) | — | 独立解析核对跨日、跨时区及两条提醒，Android 16 将文件交给 Google 日历 |
+| 06-08 | [五份 PDF](06-08-invoices/input)、[Excel 汇总](06-08-invoices/output/summary.xlsx) | — | 两份计入、一份重复、两份待核，合计 191.70 元 |
+| 07-06 | [随身离线行程票夹](07-06-trip-pocket/trip_pocket.html) | [在线打开](https://yan-zhongbao.github.io/beyond-chat-ai/examples/07-06-trip-pocket/trip_pocket.html) | 手机竖屏三标签切换、预订号一键复制、`[待补]` 缺漏标注、亮屏全屏大字卡 |
 
 ## 02-08 房贷提前还贷滑块试算器
 
